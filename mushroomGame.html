@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mushroom Clicker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #f7f0dd;
+    --ink: #2b2620;
+    --cap: #c1440e;
+    --spots: #fdf6e3;
+    --stem: #fdf6e3;
+    --accent: #4a7c59;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--paper);
+    background-image:
+      radial-gradient(rgba(43,38,32,0.05) 1px, transparent 1px);
+    background-size: 18px 18px;
+    color: var(--ink);
+    font-family: 'Patrick Hand', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 30px 16px 60px;
+  }
+
+  h1 {
+    font-family: 'Caveat', cursive;
+    font-size: 3.2rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+    transform: rotate(-1.5deg);
+  }
+
+  .subtitle {
+    font-size: 1.1rem;
+    opacity: 0.7;
+    margin-bottom: 18px;
+  }
+
+  #score {
+    font-family: 'Caveat', cursive;
+    font-size: 2.6rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  #per-click {
+    font-size: 0.95rem;
+    opacity: 0.65;
+    margin-bottom: 24px;
+  }
+
+  #mushroom-wrap {
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.06s ease;
+    filter: drop-shadow(3px 4px 0px rgba(43,38,32,0.15));
+  }
+  #mushroom-wrap:active { transform: scale(0.9) rotate(-3deg); }
+
+  #float-layer {
+    position: relative;
+    width: 0;
+    height: 0;
+  }
+  .floater {
+    position: absolute;
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    font-size: 1.6rem;
+    color: var(--accent);
+    pointer-events: none;
+    animation: rise 0.9s ease-out forwards;
+  }
+  @keyframes rise {
+    0% { opacity: 1; transform: translate(-50%, 0); }
+    100% { opacity: 0; transform: translate(-50%, -60px); }
+  }
+
+  #upgrade-btn {
+    margin-top: 26px;
+    font-family: 'Patrick Hand', sans-serif;
+    font-size: 1.05rem;
+    background: var(--accent);
+    color: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 14px 16px 14px 18px;
+    padding: 10px 18px;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px var(--ink);
+  }
+  #upgrade-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  #upgrade-btn:not(:disabled):active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  #settings-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 1.3rem;
+    cursor: pointer;
+    background: var(--paper);
+  }
+
+  #settings-panel {
+    position: fixed;
+    top: 68px;
+    right: 16px;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 16px;
+    width: 220px;
+    box-shadow: 3px 3px 0px rgba(43,38,32,0.2);
+    display: none;
+    font-size: 0.95rem;
+  }
+  #settings-panel.open { display: block; }
+  #settings-panel h2 {
+    font-family: 'Caveat', cursive;
+    font-size: 1.5rem;
+    margin: 0 0 10px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .row label { flex: 1; }
+  .row input[type="color"] {
+    border: none;
+    background: none;
+    width: 34px;
+    height: 28px;
+    cursor: pointer;
+  }
+  .row input[type="text"] {
+    width: 90px;
+    font-family: 'Patrick Hand', sans-serif;
+    font-size: 0.9rem;
+    border: 1px solid var(--ink);
+    border-radius: 6px;
+    padding: 2px 6px;
+  }
+  #reset-btn {
+    width: 100%;
+    margin-top: 6px;
+    font-family: 'Patrick Hand', sans-serif;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    background: var(--paper);
+    padding: 6px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+  <button id="settings-toggle" title="Customize">🎨</button>
+  <div id="settings-panel">
+    <h2>Customize</h2>
+    <div class="row"><label for="capColor">Cap</label><input type="color" id="capColor" value="#c1440e"></div>
+    <div class="row"><label for="spotColor">Spots</label><input type="color" id="spotColor" value="#fdf6e3"></div>
+    <div class="row"><label for="stemColor">Stem</label><input type="color" id="stemColor" value="#fdf6e3"></div>
+    <div class="row"><label for="bgColor">Background</label><input type="color" id="bgColor" value="#f7f0dd"></div>
+    <div class="row"><label for="unitName">Currency</label><input type="text" id="unitName" value="spores"></div>
+    <button id="reset-btn">Reset save</button>
+  </div>
+
+  <h1 id="title">Mushroom Clicker</h1>
+  <div class="subtitle">tap the mushroom, grow the pile</div>
+
+  <div id="score">0 spores</div>
+  <div id="per-click">+1 per tap</div>
+
+  <div id="mushroom-wrap">
+    <svg id="mushroom-svg" width="180" height="180" viewBox="0 0 200 200">
+      <defs>
+        <filter id="wobble">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="2" seed="7" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="3.5"/>
+        </filter>
+      </defs>
+      <g filter="url(#wobble)" stroke="#2b2620" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+        <!-- stem -->
+        <path id="stemPath" d="M78 130 Q75 165 82 188 Q100 196 118 188 Q125 165 122 130 Z" fill="var(--stem)"/>
+        <!-- cap -->
+        <path id="capPath" d="M20 110 Q18 40 100 22 Q182 40 180 110 Q140 130 100 128 Q60 130 20 110 Z" fill="var(--cap)"/>
+        <!-- cap underside line -->
+        <path d="M28 108 Q100 122 172 108" fill="none"/>
+        <!-- spots -->
+        <ellipse cx="65" cy="60" rx="10" ry="8" fill="var(--spots)" id="spot1"/>
+        <ellipse cx="115" cy="50" rx="8" ry="7" fill="var(--spots)" id="spot2"/>
+        <ellipse cx="145" cy="80" rx="9" ry="7" fill="var(--spots)" id="spot3"/>
+        <ellipse cx="90" cy="85" rx="7" ry="6" fill="var(--spots)" id="spot4"/>
+        <!-- little face -->
+        <circle cx="90" cy="155" r="3" fill="#2b2620" stroke="none"/>
+        <circle cx="110" cy="155" r="3" fill="#2b2620" stroke="none"/>
+        <path d="M92 165 Q100 170 108 165" fill="none"/>
+      </g>
+    </svg>
+  </div>
+  <div id="float-layer"></div>
+
+  <button id="upgrade-btn">Upgrade tap power (cost: 20 spores) → +1</button>
+
+  <script>
+    const state = {
+      score: 0,
+      perClick: 1,
+      upgradeCost: 20,
+      unit: 'spores',
+      colors: {
+        cap: '#c1440e',
+        spot: '#fdf6e3',
+        stem: '#fdf6e3',
+        bg: '#f7f0dd'
+      }
+    };
+
+    const SAVE_KEY = 'mushroomClickerSave';
+
+    function save() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    }
+
+    function load() {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        Object.assign(state, parsed);
+        state.colors = Object.assign({ cap: '#c1440e', spot: '#fdf6e3', stem: '#fdf6e3', bg: '#f7f0dd' }, parsed.colors || {});
+      } catch (e) { /* ignore corrupt save */ }
+    }
+
+    function applyColors() {
+      document.documentElement.style.setProperty('--cap', state.colors.cap);
+      document.documentElement.style.setProperty('--spots', state.colors.spot);
+      document.documentElement.style.setProperty('--stem', state.colors.stem);
+      document.documentElement.style.setProperty('--paper', state.colors.bg);
+      document.getElementById('capColor').value = state.colors.cap;
+      document.getElementById('spotColor').value = state.colors.spot;
+      document.getElementById('stemColor').value = state.colors.stem;
+      document.getElementById('bgColor').value = state.colors.bg;
+    }
+
+    function updateDisplay() {
+      document.getElementById('score').textContent = `${state.score} ${state.unit}`;
+      document.getElementById('per-click').textContent = `+${state.perClick} per tap`;
+      document.getElementById('unitName').value = state.unit;
+      const btn = document.getElementById('upgrade-btn');
+      btn.textContent = `Upgrade tap power (cost: ${state.upgradeCost} ${state.unit}) → +1`;
+      btn.disabled = state.score < state.upgradeCost;
+    }
+
+    function spawnFloater(x, y) {
+      const layer = document.getElementById('float-layer');
+      const el = document.createElement('div');
+      el.className = 'floater';
+      el.textContent = `+${state.perClick}`;
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 900);
+    }
+
+    const mushroomWrap = document.getElementById('mushroom-wrap');
+    mushroomWrap.addEventListener('click', (e) => {
+      state.score += state.perClick;
+      updateDisplay();
+      const rect = mushroomWrap.getBoundingClientRect();
+      spawnFloater(e.clientX - rect.left + (rect.width / 2 - mushroomWrap.offsetWidth/2), e.clientY - rect.top - 100);
+      save();
+    });
+
+    document.getElementById('upgrade-btn').addEventListener('click', () => {
+      if (state.score < state.upgradeCost) return;
+      state.score -= state.upgradeCost;
+      state.perClick += 1;
+      state.upgradeCost = Math.round(state.upgradeCost * 1.8);
+      updateDisplay();
+      save();
+    });
+
+    // settings panel
+    const toggle = document.getElementById('settings-toggle');
+    const panel = document.getElementById('settings-panel');
+    toggle.addEventListener('click', () => panel.classList.toggle('open'));
+
+    document.getElementById('capColor').addEventListener('input', (e) => {
+      state.colors.cap = e.target.value; applyColors(); save();
+    });
+    document.getElementById('spotColor').addEventListener('input', (e) => {
+      state.colors.spot = e.target.value; applyColors(); save();
+    });
+    document.getElementById('stemColor').addEventListener('input', (e) => {
+      state.colors.stem = e.target.value; applyColors(); save();
+    });
+    document.getElementById('bgColor').addEventListener('input', (e) => {
+      state.colors.bg = e.target.value; applyColors(); save();
+    });
+    document.getElementById('unitName').addEventListener('input', (e) => {
+      state.unit = e.target.value || 'spores'; updateDisplay(); save();
+    });
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      localStorage.removeItem(SAVE_KEY);
+      location.reload();
+    });
+
+    load();
+    applyColors();
+    updateDisplay();
+  </script>
+</body>
+</html>
